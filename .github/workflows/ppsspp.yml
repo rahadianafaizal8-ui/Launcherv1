@@ -21,28 +21,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install SDK components
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "cmake;3.22.1"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "cmake;3.22.1"
 
-      - name: Clone PPSSPP resmi
-        run: git clone --recursive --branch "$REF" https://github.com/hrydgard/ppsspp.git ppsspp
-
-      - name: Build APK
-        run: |
-          cd ppsspp/android
-          chmod +x gradlew
-          ./gradlew assembleOptimized --no-daemon --stacktrace
-
-      - name: Kumpulkan APK
-        run: |
-          mkdir -p out
-          find ppsspp/android -name "*.apk" -path "*ptimized*" -exec cp {} out/ \;
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PPSSPP-APK
-          path: out/*.apk
+      - name: Clone PPSS
